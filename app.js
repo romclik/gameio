@@ -15,7 +15,7 @@ function card(game) {
   const tags = el('span', 'tags');
   (game.players || []).forEach(p => {
     const i = el('img');
-    i.src = `assets/${p}.png`;
+    i.src = `assets/${p}.webp`;
     i.alt = `${p} players`;
     tags.append(i);
   });
@@ -31,33 +31,50 @@ function card(game) {
   return li;
 }
 
+const $ = id => document.getElementById(id);
+const panel = $('filters'), funnel = $('funnel');
+
 function render() {
-  if (!GAMES.length) {
-    list.replaceChildren(...[1, 2, 3].map(() => card({ name: 'Name' })));
-    return;
-  }
   const wanted = boxes.filter(b => b.checked).map(b => b.value);
   const shown = GAMES.filter(g => !wanted.length || wanted.some(n =>
     g.players.includes(n) || g.players.includes('1-4')));
-  list.replaceChildren(...shown.map(card));
-  if (!shown.length) list.append(el('li', 'empty', 'No games match these filters.'));
+  list.replaceChildren(...shown.map((g, i) => {
+    const li = card(g);
+    li.style.setProperty('--i', Math.min(i, 8));
+    return li;
+  }));
+  $('empty').hidden = shown.length > 0;
+  $('empty').querySelector('p').textContent =
+    GAMES.length ? 'No games match these filters.' : 'Games are coming soon.';
 }
 
-const panels = { funnel: 'filters', gear: 'settings' };
-
-function open(id) {
-  for (const [btn, panel] of Object.entries(panels)) {
-    const on = btn === id;
-    document.getElementById(panel).hidden = !on;
-    document.getElementById(btn).setAttribute('aria-expanded', on);
+let timer;
+function setFilters(on) {
+  clearTimeout(timer);
+  funnel.setAttribute('aria-expanded', on);
+  if (on) {
+    panel.classList.remove('closing');
+    panel.hidden = false;
+  } else if (!panel.hidden) {
+    panel.classList.add('closing');
+    timer = setTimeout(() => { panel.hidden = true; }, 200);
   }
 }
 
-for (const id of Object.keys(panels)) {
-  const b = document.getElementById(id);
-  b.onclick = () => open(b.getAttribute('aria-expanded') === 'true' ? null : id);
+function route() {
+  const settings = location.hash === '#settings';
+  $('home').hidden = settings;
+  $('settings').hidden = !settings;
+  setFilters(false);
+  scrollTo(0, 0);
 }
-document.querySelectorAll('.close').forEach(b => b.onclick = () => open(null));
-document.addEventListener('keydown', e => { if (e.key === 'Escape') open(null); });
+
+funnel.onclick = () => setFilters(funnel.getAttribute('aria-expanded') !== 'true');
+panel.querySelector('.close').onclick = () => setFilters(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setFilters(false); });
+$('gear').onclick = () => { location.hash = 'settings'; };
+$('back').onclick = () => { location.hash = ''; };
+addEventListener('hashchange', route);
 boxes.forEach(b => b.onchange = render);
 render();
+route();
