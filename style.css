@@ -1,0 +1,27 @@
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:#15171c;color:#fff;font-family:Jost,"Century Gothic",sans-serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header{display:flex;justify-content:space-between;margin-bottom:12px}
+button{font:inherit;cursor:pointer;border:0}
+.icon{background:none;width:44px;height:44px}
+.icon svg{width:100%;height:100%;padding:3px;fill:#f5f6f8}
+.icon[aria-expanded=true] svg{fill:#a78bfa}
+header:has([aria-expanded=true]) [aria-expanded=false]{opacity:.08}
+:focus-visible{outline:3px solid #a78bfa;outline-offset:2px}
+ul{list-style:none;display:grid;gap:12px}
+.card{display:flex;height:104px;border:7px solid #a6a6a6;border-radius:18px;background:#fff;color:#000;overflow:hidden;text-decoration:none;position:relative}
+.name{font:800 2.2rem/1 Poppins,sans-serif;padding:14px 12px;width:60%;overflow-wrap:anywhere}
+.tags{position:absolute;left:12px;bottom:6px;display:flex;gap:4px}
+.tags img{width:30px;height:30px}
+.pic{position:absolute;inset:0 0 0 auto;width:42%;background:#ff3131;clip-path:polygon(36% 0,100% 0,100% 100%,0 100%);display:grid;place-items:center;padding-left:12%;color:#fff;font:800 2.2rem Poppins,sans-serif}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.empty{text-align:center;padding:40px 0;font-size:1.2rem}
+.panel{position:absolute;left:max(24px,50% - 216px);right:max(24px,50% - 216px);top:calc(80px + env(safe-area-inset-top));background:#353943;border-radius:18px;padding:20px;text-align:center;min-height:min(560px,75vh);display:flex;flex-direction:column;gap:8px}
+h2{color:#a78bfa;font-size:2.6rem}
+h3{font-size:1.6rem;font-weight:500;margin-bottom:8px}
+label{display:flex;align-items:center;gap:12px;color:var(--c);font-weight:700;font-size:1.5rem;cursor:pointer;padding:4px 0}
+label img{width:44px;height:44px}
+input{margin-left:auto;width:28px;height:28px;accent-color:var(--c)}
+.close{margin-top:auto;background:#a78bfa;color:#15171c;font-weight:700;font-size:1.3rem;padding:12px;border-radius:12px}

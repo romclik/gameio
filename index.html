@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15171c">
+<title>Gameio</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;700&family=Poppins:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1 class="sr">Gameio</h1>
+  <header>
+    <button class="icon" id="gear" aria-label="Settings" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L14.9 3h-4l-.4 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.4 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.3 7.3 0 0 0 1.7 1l.4 2.9h4l.4-2.9a7.3 7.3 0 0 0 1.7-1l2.5 1 2-3.5zM12.9 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>
+    </button>
+    <button class="icon" id="funnel" aria-label="Filters" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M2 3h20v3l-7.500 8v6l-5 2.500V14L2 6z"/></svg>
+    </button>
+  </header>
+
+  <ul id="list"></ul>
+
+  <section class="panel" id="filters" hidden>
+    <h2>Filters</h2>
+    <h3>Players</h3>
+    <label style="--c:#ff5757"><img src="assets/1.png" alt="">One<input type="checkbox" value="1"></label>
+    <label style="--c:#5170ff"><img src="assets/2.png" alt="">Two<input type="checkbox" value="2"></label>
+    <label style="--c:#00bf63"><img src="assets/3.png" alt="">Three<input type="checkbox" value="3"></label>
+    <label style="--c:#ffbd59"><img src="assets/4.png" alt="">Four<input type="checkbox" value="4"></label>
+    <button class="close">Close</button>
+  </section>
+
+  <section class="panel" id="settings" hidden>
+    <h2>Settings</h2>
+    <p>No settings yet.</p>
+    <button class="close">Close</button>
+  </section>
+</main>
+<script src="games.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
