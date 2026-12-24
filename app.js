@@ -71,7 +71,6 @@ function showGame(g) {
   theme($('game'), g);
   $('cover').src = g.img;
   $('title').textContent = g.name;
-  $('meta').textContent = (g.type === 'solo' ? 'Solo' : 'Party') + ' · Players: ' + g.players.join(', ');
   const set = chosen[g.id] = chosen[g.id] || Object.fromEntries((g.options || []).map(o => [o.key, o.default]));
   $('options').replaceChildren(...(g.options || []).map(o => {
     const box = el('div', 'slider');
@@ -157,12 +156,20 @@ function pause() {
 function route() {
   const [page, id] = location.hash.slice(1).split('/');
   current = GAMES.find(g => g.id === id);
-  let screen = ['settings', 'game', 'play'].includes(page) ? page : 'home';
-  if ((screen === 'game' || screen === 'play') && !current) screen = 'home';
+  let screen = ['settings', 'game', 'help', 'play'].includes(page) ? page : 'home';
+  if (['game', 'help', 'play'].includes(screen) && !current) screen = 'home';
   quit();
-  ['home', 'settings', 'game', 'play'].forEach(s => { $(s).hidden = s !== screen; });
+  ['home', 'settings', 'game', 'help', 'play'].forEach(s => { $(s).hidden = s !== screen; });
   setFilters(false);
-  scrollTo(0, 0);
+  $(screen).scrollTop = 0;
+  if (screen === 'help') {
+    theme($('help'), current);
+    $('steps').replaceChildren(...current.howto.map((s, i) => {
+      const li = el('li', '', s);
+      li.style.setProperty('--i', i);
+      return li;
+    }));
+  }
   if (screen === 'game') showGame(current);
   if (screen === 'play') {
     // opened directly (for example after a reload): show the game's page first
@@ -172,7 +179,25 @@ function route() {
 }
 
 $('start').onclick = () => { location.hash = 'play/' + current.id; };
+$('how').onclick = () => { location.hash = 'help/' + current.id; };
 $('pause').onclick = pause;
+
+// Fullscreen has to start from a tap. iPhone Safari lacks it: use Add to Home Screen there.
+document.addEventListener('click', () => {
+  const root = document.documentElement;
+  if (matchMedia('(pointer: coarse)').matches && !document.fullscreenElement && root.requestFullscreen) {
+    root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  }
+});
+
+// Stop pull-to-refresh, rubber-banding and pinch zoom.
+document.addEventListener('touchmove', e => {
+  if (e.target.matches('input[type=range]')) return;
+  const s = e.target.closest('.screen');
+  if (e.touches.length > 1 || !s || s.scrollHeight <= s.clientHeight) e.preventDefault();
+}, { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('contextmenu', e => e.preventDefault());
 $('resume').onclick = () => {
   if (ended) return play();
   $('menu').hidden = true;
