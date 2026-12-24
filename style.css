@@ -40,7 +40,7 @@ footer{margin-top:auto;text-align:center;color:#7d808a;font-size:.85rem}
 @keyframes hop{0%,60%,100%{transform:none}30%{transform:translateY(-22px)}}
 
 #home:not([hidden]){animation:from-left .35s ease-out}
-#settings:not([hidden]){animation:from-right .35s ease-out}
+#settings:not([hidden]),#game:not([hidden]){animation:from-right .35s ease-out}
 @keyframes from-left{from{opacity:0;transform:translateX(-40px)}}
 @keyframes from-right{from{opacity:0;transform:translateX(40px)}}
 
@@ -65,3 +65,27 @@ a.card:hover{transform:scale(1.03)}
 a.card:active{transform:scale(.97)}
 
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition:none!important}}
+
+.card{border-color:var(--line);background:var(--bg);color:var(--text)}
+.pic{background:var(--accent)}
+.pic img{object-position:right}
+#game{text-align:center;gap:14px}
+#game header{width:100%}
+#cover{width:160px;height:160px;align-self:center;border:7px solid var(--line);border-radius:28px}
+#title{color:var(--line);font-size:3rem}
+fieldset{border:0;display:flex;gap:8px}
+legend{width:100%;font-size:1.3rem;margin-bottom:8px}
+.choice{flex:1;padding:12px 0;border-radius:12px;border:3px solid var(--line);background:none;color:#fff;font-weight:700;transition:transform .15s,background .2s}
+.choice[aria-pressed=true]{background:var(--bg);color:var(--text)}
+.choice:active,.btn:active{transform:scale(.94)}
+.btn{background:var(--accent,#a78bfa);color:#fff;font-weight:700;font-size:1.4rem;padding:12px 24px;border-radius:14px;transition:transform .15s}
+#start{margin-top:auto}
+#play{touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none;align-items:center}
+#play header{width:100%;position:relative}
+#score{position:absolute;left:0;right:0;text-align:center;font-size:2.4rem;pointer-events:none}
+#pause{margin-left:auto;padding:8px 18px}
+#board{border:4px solid var(--line);border-radius:8px;box-sizing:content-box;margin-top:12px}
+#hint{margin-top:16px;color:#7d808a}
+#menu{position:fixed;inset:0;background:#15171ce6;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:48px;text-align:center}
+#menu h2{color:var(--line)}
+.tags{bottom:2px;left:6px}.tags img{width:44px;height:44px}.card .pic img{object-fit:contain}

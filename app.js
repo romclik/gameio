@@ -10,25 +10,28 @@ function el(tag, cls, text) {
 
 function card(game) {
   const li = el('li');
-  const a = el(game.url ? 'a' : 'div', 'card');
-  if (game.url) a.href = game.url;
+  const a = el('a', 'card');
+  a.href = '#game/' + game.id;
+  theme(a, game);
   const tags = el('span', 'tags');
-  (game.players || []).forEach(p => {
+  game.players.forEach(p => {
     const i = el('img');
     i.src = `assets/${p}.webp`;
     i.alt = `${p} players`;
     tags.append(i);
   });
-  const pic = el('span', 'pic', game.img ? '' : 'img');
-  if (game.img) {
-    const i = el('img');
-    i.src = game.img;
-    i.alt = '';
-    pic.append(i);
-  }
+  const pic = el('span', 'pic');
+  const i = el('img');
+  i.src = game.img;
+  i.alt = '';
+  pic.append(i);
   a.append(el('span', 'name', game.name), tags, pic);
   li.append(a);
   return li;
+}
+
+function theme(e, game) {
+  for (const [k, v] of Object.entries(game.colors)) e.style.setProperty('--' + k, v);
 }
 
 const $ = id => document.getElementById(id);
@@ -61,19 +64,90 @@ function setFilters(on) {
   }
 }
 
-function route() {
-  const settings = location.hash === '#settings';
-  $('home').hidden = settings;
-  $('settings').hidden = !settings;
-  setFilters(false);
-  scrollTo(0, 0);
+let current, run, ended;
+const chosen = {};
+
+function showGame(g) {
+  theme($('game'), g);
+  $('cover').src = g.img;
+  $('title').textContent = g.name;
+  $('meta').textContent = (g.type === 'solo' ? 'Solo' : 'Party') + ' · Players: ' + g.players.join(', ');
+  const set = chosen[g.id] = chosen[g.id] || Object.fromEntries((g.options || []).map(o => [o.key, o.default]));
+  $('options').replaceChildren(...(g.options || []).map(o => {
+    const box = el('fieldset');
+    box.append(el('legend', '', o.label), ...o.values.map(v => {
+      const b = el('button', 'choice', v);
+      b.setAttribute('aria-pressed', set[o.key] === v);
+      b.onclick = () => { set[o.key] = v; showGame(g); };
+      return b;
+    }));
+    return box;
+  }));
 }
 
+function quit() {
+  if (run) run.stop();
+  run = null;
+}
+
+function play() {
+  quit();
+  ended = false;
+  $('menu').hidden = true;
+  $('score').textContent = 0;
+  $('score').hidden = current.type !== 'solo';
+  theme($('play'), current);
+  run = CODE[current.id]({
+    canvas: $('board'),
+    settings: chosen[current.id],
+    score: n => { $('score').textContent = n; },
+    over: title => { ended = true; menu(title + ' · ' + $('score').textContent, 'Play again'); }
+  });
+}
+
+function menu(title, label) {
+  $('menu').querySelector('h2').textContent = title;
+  $('resume').textContent = label;
+  $('menu').hidden = false;
+}
+
+function pause() {
+  if (!run || ended) return;
+  run.pause();
+  menu('Paused', 'Resume');
+}
+
+function route() {
+  const [page, id] = location.hash.slice(1).split('/');
+  current = GAMES.find(g => g.id === id);
+  let screen = ['settings', 'game', 'play'].includes(page) ? page : 'home';
+  if ((screen === 'game' || screen === 'play') && !current) screen = 'home';
+  quit();
+  ['home', 'settings', 'game', 'play'].forEach(s => { $(s).hidden = s !== screen; });
+  setFilters(false);
+  scrollTo(0, 0);
+  if (screen === 'game') showGame(current);
+  if (screen === 'play') {
+    // opened directly (for example after a reload): show the game's page first
+    if (!chosen[id]) return location.replace('#game/' + id);
+    play();
+  }
+}
+
+$('start').onclick = () => { location.hash = 'play/' + current.id; };
+$('pause').onclick = pause;
+$('resume').onclick = () => {
+  if (ended) return play();
+  $('menu').hidden = true;
+  run.resume();
+};
+document.querySelector('.quit').onclick = () => history.back();
+document.querySelectorAll('.back').forEach(b => b.onclick = () => history.back());
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 funnel.onclick = () => setFilters(funnel.getAttribute('aria-expanded') !== 'true');
 panel.querySelector('.close').onclick = () => setFilters(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') setFilters(false); });
 $('gear').onclick = () => { location.hash = 'settings'; };
-$('back').onclick = () => { location.hash = ''; };
 addEventListener('hashchange', route);
 boxes.forEach(b => b.onchange = render);
 render();
