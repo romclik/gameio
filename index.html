@@ -58,15 +58,7 @@
   <h2 id="title"></h2>
   
   <div id="options"></div>
-  <button class="btn" id="how">How to play</button>
-  <button class="btn" id="start">Play</button>
-</main>
-<main id="help" class="screen" hidden>
-  <header class="top">
-    <button class="icon back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#f5f6f8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <h2>How to play</h2>
-  </header>
-  <ol id="steps"></ol>
+  <div class="actions"><button class="btn" id="start">Play</button><button class="btn" id="how" aria-label="How to play">?</button></div>
 </main>
 <main id="play" class="screen" hidden>
   <header><b id="score">0</b><button class="btn" id="pause" aria-label="Pause"></button></header>
@@ -74,6 +66,16 @@
   
   <div id="menu" hidden><div><h2></h2><button class="btn" id="resume"></button><button class="btn quit">Quit</button></div></div>
 </main>
+<div id="help" role="dialog" aria-modal="true" aria-label="How to play" hidden>
+  <div>
+    <button id="x" aria-label="Close">✕</button>
+    <video id="clip" muted loop autoplay playsinline></video>
+    <h2 id="step"></h2>
+    <p id="text"></p>
+    <div id="dots"></div>
+    <nav><button class="btn" id="prev">Back</button><button class="btn" id="next">Next</button></nav>
+  </div>
+</div>
 <script src="games.js"></script>
 <script src="games/snake/game.js"></script>
 <script src="app.js"></script>

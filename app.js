@@ -156,20 +156,13 @@ function pause() {
 function route() {
   const [page, id] = location.hash.slice(1).split('/');
   current = GAMES.find(g => g.id === id);
-  let screen = ['settings', 'game', 'help', 'play'].includes(page) ? page : 'home';
-  if (['game', 'help', 'play'].includes(screen) && !current) screen = 'home';
+  let screen = ['settings', 'game', 'play'].includes(page) ? page : 'home';
+  if (['game', 'play'].includes(screen) && !current) screen = 'home';
   quit();
-  ['home', 'settings', 'game', 'help', 'play'].forEach(s => { $(s).hidden = s !== screen; });
+  ['home', 'settings', 'game', 'play'].forEach(s => { $(s).hidden = s !== screen; });
   setFilters(false);
   $(screen).scrollTop = 0;
-  if (screen === 'help') {
-    theme($('help'), current);
-    $('steps').replaceChildren(...current.howto.map((s, i) => {
-      const li = el('li', '', s);
-      li.style.setProperty('--i', i);
-      return li;
-    }));
-  }
+  closeHelp();
   if (screen === 'game') showGame(current);
   if (screen === 'play') {
     // opened directly (for example after a reload): show the game's page first
@@ -179,7 +172,27 @@ function route() {
 }
 
 $('start').onclick = () => { location.hash = 'play/' + current.id; };
-$('how').onclick = () => { location.hash = 'help/' + current.id; };
+let step = 0;
+function showStep(i) {
+  const steps = current.howto, s = steps[i];
+  step = i;
+  $('clip').src = s.video;
+  $('clip').play().catch(() => {});
+  $('step').textContent = `${i + 1}. ${s.title}`;
+  $('text').textContent = s.text;
+  $('dots').replaceChildren(...steps.map((_, k) => el('i', k === i ? 'on' : '')));
+  $('prev').disabled = i === 0;
+  $('next').textContent = i === steps.length - 1 ? 'Got it!' : 'Next';
+}
+function closeHelp() {
+  $('help').hidden = true;
+  $('clip').pause();
+}
+$('how').onclick = () => { theme($('help'), current); $('help').hidden = false; showStep(0); };
+$('x').onclick = closeHelp;
+$('prev').onclick = () => showStep(step - 1);
+$('next').onclick = () => step < current.howto.length - 1 ? showStep(step + 1) : closeHelp();
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHelp(); });
 $('pause').onclick = pause;
 
 // Fullscreen has to start from a tap. iPhone Safari lacks it: use Add to Home Screen there.

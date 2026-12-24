@@ -110,9 +110,20 @@ body{position:fixed;inset:0;touch-action:pan-y;user-select:none;-webkit-user-sel
 .screen>*{flex-shrink:0}
 img{-webkit-user-drag:none}
 #play,.slider input{touch-action:none}
-#help:not([hidden]){animation:from-right .35s ease-out}
-#how{background:#1f2229;border:3px solid var(--line);margin-top:auto}
-#how+#start{margin-top:0;margin-bottom:6px}
-#steps{list-style:none;counter-reset:s;display:grid;gap:12px;margin-top:16px}
-#steps li{counter-increment:s;display:flex;align-items:center;gap:14px;background:#1f2229;border-radius:20px;padding:16px;font-size:1.15rem;animation:rise .35s ease-out backwards;animation-delay:calc(var(--i)*80ms)}
-#steps li::before{content:counter(s);flex:none;width:40px;height:40px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font:800 1.2rem Poppins,sans-serif}
+.actions{display:flex;gap:12px;margin:auto 0 6px}
+.actions #start{flex:1;margin:0}
+#how{width:70px;flex:none;padding:0;font-size:2rem;background:#343943;box-shadow:0 6px 0 #22252d}
+#how:active{translate:0 6px;box-shadow:none}
+#help{position:fixed;inset:0;z-index:5;background:#0b0d10cc;backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px}
+#help>div{position:relative;width:100%;max-width:360px;max-height:100%;background:#1f2229;border-radius:28px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+#clip{width:100%;max-height:45vh;aspect-ratio:1;border-radius:18px;background:#14382b;pointer-events:none}
+#x{position:absolute;top:28px;right:28px;z-index:1;width:40px;height:40px;border-radius:50%;background:#000a;color:#fff;font-size:1.2rem}
+#step{color:#fff;font-size:1.7rem}
+#text{color:#c3c6cf;font-size:1.1rem;min-height:2.8em}
+#dots{display:flex;gap:8px}
+#dots i{width:10px;height:10px;border-radius:5px;background:#474c58;transition:width .25s}
+#dots i.on{width:28px;background:var(--line)}
+#help nav{display:flex;gap:10px;width:100%}
+#help nav .btn{flex:1}
+#prev{background:#343943}
+#prev:disabled{opacity:.35}
