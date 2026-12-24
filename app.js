@@ -74,13 +74,50 @@ function showGame(g) {
   $('meta').textContent = (g.type === 'solo' ? 'Solo' : 'Party') + ' · Players: ' + g.players.join(', ');
   const set = chosen[g.id] = chosen[g.id] || Object.fromEntries((g.options || []).map(o => [o.key, o.default]));
   $('options').replaceChildren(...(g.options || []).map(o => {
-    const box = el('fieldset');
-    box.append(el('legend', '', o.label), ...o.values.map(v => {
-      const b = el('button', 'choice', v);
-      b.setAttribute('aria-pressed', set[o.key] === v);
-      b.onclick = () => { set[o.key] = v; showGame(g); };
-      return b;
-    }));
+    const box = el('div', 'slider');
+    const range = el('input');
+    Object.assign(range, { type: 'range', min: 0, max: (o.values.length - 1) * 100, value: o.values.indexOf(set[o.key]) * 100 });
+    range.setAttribute('aria-label', o.label);
+    const value = el('b');
+    const stops = el('div', 'stops');
+    const show = () => {
+      const i = Math.round(range.value / 100);
+      box.style.setProperty('--p', range.value / range.max);
+      if (value.textContent !== o.values[i]) {
+        value.textContent = o.values[i];
+        value.animate([{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }], 220);
+      }
+      set[o.key] = o.values[i];
+      range.setAttribute('aria-valuetext', o.values[i]);
+      [...stops.children].forEach((s, k) => s.classList.toggle('on', k === i));
+    };
+    let frame;
+    const glide = to => {
+      cancelAnimationFrame(frame);
+      const from = +range.value, t0 = performance.now();
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / 220);
+        range.value = from + (to - from) * (1 - (1 - k) ** 3);
+        show();
+        if (k < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    };
+    o.values.forEach((v, i) => {
+      const s = el('button', '', v);
+      s.onclick = () => glide(i * 100);
+      stops.append(s);
+    });
+    range.oninput = () => { cancelAnimationFrame(frame); show(); };
+    range.onchange = () => glide(Math.round(range.value / 100) * 100);
+    range.onkeydown = e => {
+      const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      glide(Math.max(0, Math.min(+range.max, (Math.round(range.value / 100) + d) * 100)));
+    };
+    box.append(el('span', '', o.label), value, range, stops);
+    show();
     return box;
   }));
 }
@@ -100,7 +137,7 @@ function play() {
   run = CODE[current.id]({
     canvas: $('board'),
     settings: chosen[current.id],
-    score: n => { $('score').textContent = n; },
+    score: n => { $('score').textContent = n; $('score').animate([{ scale: 1.6 }, { scale: 1 }], 250); },
     over: title => { ended = true; menu(title + ' · ' + $('score').textContent, 'Play again'); }
   });
 }

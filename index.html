@@ -49,17 +49,17 @@
   <header class="top">
     <button class="icon back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#f5f6f8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </header>
-  <img id="cover" alt="">
+  <div class="hero"><img id="cover" alt=""></div>
   <h2 id="title"></h2>
   <p id="meta"></p>
   <div id="options"></div>
   <button class="btn" id="start">Play</button>
 </main>
 <main id="play" class="screen" hidden>
-  <header><b id="score">0</b><button class="btn" id="pause" aria-label="Pause">II</button></header>
+  <header><b id="score">0</b><button class="btn" id="pause" aria-label="Pause"></button></header>
   <canvas id="board"></canvas>
   <p id="hint">Swipe to start and steer</p>
-  <div id="menu" hidden><h2></h2><button class="btn" id="resume"></button><button class="btn quit">Quit</button></div>
+  <div id="menu" hidden><div><h2></h2><button class="btn" id="resume"></button><button class="btn quit">Quit</button></div></div>
 </main>
 <script src="games.js"></script>
 <script src="games/snake/game.js"></script>
